@@ -45,7 +45,7 @@ async function unlock(){
  if(!/^[\w-]{43}$/.test(key))throw Error('link')
  const secret=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
  const k=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt'])
- const response=await fetch('regalo.bin',{cache:'no-cache'})
+ const response=await fetch('regalo.bin?v=3',{cache:'no-cache'})
  if(!response.ok)throw Error('network')
  const bytes=new Uint8Array(await response.arrayBuffer())
  const json=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))

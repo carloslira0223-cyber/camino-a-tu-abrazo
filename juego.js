@@ -77,7 +77,7 @@ function go(n){
  next(()=>go(n+1))
 }
 function platform(boss){
- render('<div class="stage"><canvas id="world" aria-label="Aventura de plataformas"></canvas><div class="hud">'+tag(boss?'Nivel 04 / 04':'Nivel 01 / 04')+'<h2 id="objective">'+(boss?'La tormenta':'El camino de luces')+'</h2><p id="tip">'+(boss?'Toca el corazón rosa cuando pase por el aro.':'Muévete y salta para juntar los 5 corazones.')+'</p><div class="score" id="points"></div></div><div class="controls" id="controls">'+(boss?action('♥  Lanzar corazón','fire'):action('◀','left','arrow')+action('▶','right','arrow')+action('↑ Saltar','jump'))+'</div></div>','play')
+ render('<div class="stage"><canvas id="world" aria-label="Aventura de plataformas"></canvas><div class="hud"><div class="tag" id="levelName">'+(boss?'04 · Secuaz':'Nivel 01 / 04')+'</div><h2 id="objective">'+(boss?'Las Vacaciones':'El camino de luces')+'</h2><p id="tip">'+(boss?'¡La Distancia mandó a su secuaz!':'Muévete y salta para juntar los 5 corazones.')+'</p><div class="score" id="points"></div></div><div class="controls" id="controls">'+(boss?action('♥  Lanzar corazón','fire'):action('◀','left','arrow')+action('▶','right','arrow')+action('↑ Saltar','jump'))+'</div></div>','play')
  stopGame=startWorld(boss,()=>go(boss?7:1),()=>paused)
 }
 function memory(){

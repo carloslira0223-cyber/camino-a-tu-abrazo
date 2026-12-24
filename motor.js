@@ -10,6 +10,7 @@ const sprites={
  cat:['...ktk....ktk','...kttkkkkttk','...ktwttttwtk','k..kwtatttatwk','tk.kwtatttatwk','ktkkwwttbttwwk','.kwwwwwwwwwwk','..kwwwwwwmwk.','..ktk.kttktk.','..kkk.kkkkkk.'],
  heart:['.kkk...kkk.','kurrk.krrrk','kurrrkrrrrk','krrrrrrrrrk','krrrrrrrrvk','.krrrrrrvk.','..krrrrvk..','...krrvk...','....kvk....','.....k.....'],
  storm:['......kkkkkk.......','....kkppppppkk.....','...kppnnnnnnnpk....','..kppnnnnnnnnnpkk..','.kppnnnnnnnnnnnnpk.','kppnnknnnnnnnknnnpk','kpnnnnkknnnkknnnnnk','knnnnyyknnnkyynnnnk','knnnnnnnnnnnnnnnnnk','.knnnnnnkkknnnnnnk.','..kkknnknnnknnkkk..','.....kkkkkkkkk.....'],
+ suitcase:['.....kkkkkk.....','.....kwwwwk.....','..kkkkkkkkkkkk..','.koyyyyyyyyyyok.','koyoyyyyyyyyoyok','kykkkkkkkkkkkkyk','kykakkkkykkkakyk','kyykkkkkykkkkyyk','kyyoyyyyyyyyoyyk','kyyoyykwkkyyoyyk','kyyoyyykkyyyorry','koyoyyyyyyyyoyok','.kkkkkkkkkkkkkk.','..kk........kk..'],
  note:['kkkkkkkkkkkkk','kwwwwwwwwwwwk','kmwwwwwwwwwmk','kwmwwwwwwwmwk','kwwmwrrrwmwwk','kwwwmrrrmwwwk','kwwwwmrwwwwwk','kwwwwwwwwwwwk','kkkkkkkkkkkkk']
 }
 function startWorld(boss,done,isPaused){
@@ -40,8 +41,8 @@ function startWorld(boss,done,isPaused){
  }
  function resize(){
   const width=canvas.clientWidth,height=canvas.clientHeight
-  W=Math.max(200,Math.round(width/height*285))
-  H=Math.max(260,Math.round(W*height/width))
+  W=Math.max(200,Math.round(width/height*320))
+  H=Math.max(320,Math.round(W*height/width))
   if(canvas.width!==W*2||canvas.height!==H*2){canvas.width=W*2;canvas.height=H*2;ctx.scale(2,2);ctx.imageSmoothingEnabled=false}
   ground=H-(width>height?62:30)
   ringY=ground-69;cloudY=ringY-52
@@ -49,11 +50,12 @@ function startWorld(boss,done,isPaused){
   lastWidth=W
  }
  resize()
- function score(){$('points').textContent='♥  '+count+' / '+(boss?4:5)}
+ let minion=boss,transition=0,phase=0
+ function score(){$('points').textContent='♥  '+count+' / '+(boss?(minion?2:4):5)}
  score()
  function jump(){if(!finish&&!isPaused())queue=.16}
  function fire(){
-  if(finish||cool>0||isPaused())return
+  if(finish||transition||cool>0||isPaused())return
   if(Math.abs(marker-W/2)<=ring+3){
    cool=.53;misses=0
    for(const from of [x,hero])shots.push({from,t:0})
@@ -73,7 +75,7 @@ function startWorld(boss,done,isPaused){
  if(boss){
   $('controls').style.justifyContent='center'
   $('fire').style.cssText='margin:0;min-width:80%'
-  $('tip').textContent='Lanza cuando el corazón pase por el aro dorado.'
+  $('tip').innerHTML='¡La Distancia mandó a su secuaz!<br>Lanza cuando el corazón entre en el aro.'
   control('fire',fire);on(canvas,'pointerdown',fire)
  }else{
   control('left',()=>left=true,()=>left=false)
@@ -123,20 +125,34 @@ function startWorld(boss,done,isPaused){
   cool-=dt;flash-=dt
   if(finish){
    let t=clamp((time-finish-.15)/1.45,0,1)
-   x=W*.2+(W*.3-6)*t;hero=W-x
+   x=W*.35+(W*.15-8)*t;hero=W-x
    if(t===1&&!$('points').hidden){
-    $('points').hidden=true;$('objective').textContent='Por fin, juntos'
+    $('points').hidden=true;$('levelName').textContent='¡Lo logramos!';$('objective').textContent='Por fin, juntos'
     $('tip').textContent='Tengo algo para ti, mi amor…'
     burst(W/2,ground-42,40)
    }
    return
   }
-  ring=Math.min(31,17+misses*3)
-  marker=W/2+Math.sin(time*2.1)*69
+  if(transition){
+   if(time-transition<1.8)return
+   transition=0;minion=false;count=0;phase=1.57;score()
+   $('levelName').textContent='04 · Jefe final'
+   $('objective').textContent='La Distancia'
+   $('tip').textContent='Cada corazón nos acerca. ¡Apunta al aro!'
+  }
+  if(!minion){x+=((.2+count*.05)*W-x)*Math.min(1,dt*5);hero=W-x}
+  ring=Math.min(31,(minion?22:17)+misses*3)
+  phase+=dt*(minion?1.72:2.1)
+  marker=W/2+Math.sin(phase)*69
   shots.forEach(s=>s.t+=dt*2.4)
   if(shots.length&&shots[0].t>=1){
    shots=[];count++;score();burst(W/2,cloudY,23)
-   if(count===4){finish=time;$('tip').textContent='¡Vencimos la tormenta!';burst(W/2,cloudY,42)}
+   if(minion&&count===2){
+    transition=time
+    $('tip').textContent='¡Mandamos de vacaciones a Las Vacaciones!'
+   }else if(!minion&&count===4){
+    finish=time;$('tip').textContent='¡Ni La Distancia pudo con nosotros!';burst(W/2,cloudY,42)
+   }
   }
  }
  function scenery(){
@@ -179,7 +195,16 @@ function startWorld(boss,done,isPaused){
  }
  function bossDraw(){
   if(!finish){
-   sprite('storm',W/2,cloudY+10+Math.sin(time*4)*3,2)
+   const scale=minion?2.5:3.5-.5*count
+   const enemyX=W/2+Math.sin(time*2)*5+(transition?(time-transition)*W:0)
+   const enemyY=cloudY+6*scale+Math.sin(time*4)*3
+   sprite(minion?'suitcase':'storm',enemyX,enemyY,scale)
+   if(!minion){
+    for(const side of [-1,1]){
+     const sx=enemyX+side*scale*5
+     for(let i=0;i<9;i++)rect(sx-i%5,enemyY-4+i,4,1,i%2?'#ffec7d':'#ffbf40')
+    }
+   }
    rect(W/2-77,ringY-4,154,8,'#170d34');rect(W/2-75,ringY-2,150,4,'#a286ca')
    ctx.beginPath();ctx.arc(W/2,ringY,ring,0,7)
    ctx.fillStyle='#ffcb6266';ctx.fill();ctx.strokeStyle=flash>0?'#ff7d96':'#ffde72';ctx.lineWidth=2;ctx.stroke()

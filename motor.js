@@ -1,6 +1,6 @@
 'use strict'
 const town=new Image()
-town.src='pueblo.webp'
+town.src='pueblo.webp?v=4'
 const palette={k:'#1b112e',h:'#35213b',l:'#65405b',s:'#ffbd8e',b:'#e68a72',r:'#ff567e',v:'#ad2456',u:'#ffb2ba',w:'#fff1d4',m:'#cca592',j:'#4a5185',d:'#2f2e5d',t:'#823e38',o:'#c86c35',a:'#62d8ff',f:'#fff',p:'#7065ad',n:'#3b376b',y:'#ffcd67'}
 const sprites={
  girl:[

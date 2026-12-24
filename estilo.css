@@ -2,10 +2,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#181036;--rose:#ff668b;--gold:#ffdf96;--paper:#fff2d7;--purple:#382165;--white:#fffaef}
 body{margin:0;min-height:100vh;min-height:100dvh;background:#0b092b;color:var(--white);font:500 16px/1.45 "Trebuchet MS",system-ui,sans-serif;display:grid;place-items:center;overscroll-behavior:none}
-body:before{content:"";position:fixed;inset:0;background:linear-gradient(#09062880,#0a0529a6),url(pueblo.webp) center / cover;filter:blur(5px);opacity:.65}
-#shell{width:min(100vw,520px,70vh);width:min(100vw,520px,70dvh);height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;box-shadow:0 0 55px #0a021fce;background:linear-gradient(#100b3a8a,#160d3ac9),url(pueblo.webp) center / auto 100%}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#09062880,#0a0529a6),url(pueblo.webp?v=4) center / cover;filter:blur(5px);opacity:.65}
+#shell{width:min(100vw,520px,70vh);width:min(100vw,520px,70dvh);height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;box-shadow:0 0 55px #0a021fce;background:linear-gradient(#100b3a8a,#160d3ac9),url(pueblo.webp?v=4) center / auto 100%}
 #shell.cover{background:#100d48}
-.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(#100d48,transparent 14%,transparent 80%,#100d48),url(portada.webp) center/100% 100%;height:min(100%,165cqw);top:50%;transform:translateY(-50%)}
+.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(#100d48,transparent 14%,transparent 80%,#100d48),url(portada.webp?v=4) center/100% 100%;height:min(100%,165cqw);top:50%;transform:translateY(-50%)}
 #shell.play{background:#0b0a32}
 #snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 #snow i{position:absolute;background:white;opacity:.72;animation:fall var(--speed) linear infinite;animation-delay:var(--delay);top:-5%}
@@ -85,6 +85,11 @@ dialog img{max-height:64vh;width:100%;object-fit:contain}
 .row .arrow{width:52px;font-size:23px}
 .album{height:min(52vh,110cqw);object-fit:contain;max-width:100%;background:#16122a}
 .hearts{font:700 34px Pixel;animation:bob 2s infinite;color:#ff96ab;text-shadow:0 3px #8b325c}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(100%,340px)}
+.choices button{font-size:26px}
+.changed{animation:flipYes .48s ease-out}
+@keyframes flipYes{0%{transform:rotateY(90deg)}65%{transform:rotateY(-12deg) scale(1.12)}100%{transform:none}}
+#wink{min-height:3em;color:var(--paper);font-weight:600;text-shadow:0 2px 3px var(--ink)}
 @media(max-height:660px){.screen{gap:13px;padding-top:64px}.paper{padding:14px;gap:12px}.tile{aspect-ratio:1}.hud h2{margin:8px auto 4px}.hud .score{margin-top:6px}.controls{padding-block:12px}#title{top:7%}#start{top:auto;bottom:14px;gap:12px}#start .primary{padding:10px;min-height:48px}}
 @media(orientation:landscape) and (max-height:580px){#shell{height:100dvh;width:min(100vw,780px)}#shell.cover:before{background-size:100% 100%;width:66vh;height:100%;left:4%}#title,#start{width:56%;right:0}#title{top:14%}h1{font-size:8cqw}.dedication{font-size:3cqw}.board{max-width:330px;gap:10px}.hud h2{font-size:23px}.hud p{font-size:14px}.hud{top:7px}.hud .score{position:absolute;right:70px;top:3px}.controls{position:absolute;bottom:0;width:100%;background:none;border:none;padding:8px}.controls button{height:50px;width:70px;font-size:20px;min-width:70px}.controls .primary{min-width:120px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#snow{display:none}}

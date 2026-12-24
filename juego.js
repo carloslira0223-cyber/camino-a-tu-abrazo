@@ -45,7 +45,7 @@ async function unlock(){
  if(!/^[\w-]{43}$/.test(key))throw Error('link')
  const secret=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
  const k=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt'])
- const response=await fetch('regalo.bin?v=3',{cache:'no-cache'})
+ const response=await fetch('regalo.bin?v=4',{cache:'no-cache'})
  if(!response.ok)throw Error('network')
  const bytes=new Uint8Array(await response.arrayBuffer())
  const json=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))
@@ -131,9 +131,16 @@ function letter(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else type()
 }
 function ask(){
- page('<div class="hearts">♥ ♥ ♥</div><h2>'+data.question+'</h2>'+action('¡Sí, mi amor!')+action('Mejor un besito','kiss','secondary'))
- next(()=>end('¡Te debo un abrazo enorme!'))
- $('kiss').onclick=()=>end('¡Te guardé un besito!')
+ page('<div class="hearts" aria-hidden="true">♥ ♥ ♥</div><h2>'+data.question+'</h2><div class="choices">'+action('Sí')+action('No','other','secondary')+'</div><p id="wink" role="status"></p>')
+ const yes=()=>end('¡Siempre juntitos! 🐢🐢')
+ next(yes)
+ const other=$('other')
+ other.onclick=()=>{
+  other.textContent='Sí'
+  other.className='primary changed'
+  $('wink').textContent='Jajaja, hasta el «No» se enamoró. 💗'
+  other.onclick=yes
+ }
 }
 function days(){
  const now=new Date()

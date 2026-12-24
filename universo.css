@@ -1,0 +1,99 @@
+/* Fondos de cada capítulo */
+#shell.school{background:linear-gradient(#12083488,#170831ba),url(escuela.webp) center/cover}
+#shell.courtyard{background:linear-gradient(#170b42a8,#200c3761 50%,#12073144),url(patio.webp) center/100% 100%}
+#shell.garden{background:linear-gradient(#1d1034ac,#35113744,#12073199),url(parque.webp) center/cover}
+#shell.skyline,#shell.gifts{background:linear-gradient(#100735dc,#110d3abf),url(universo.webp) center/cover}
+#shell.gifts{background:linear-gradient(#10073599,#110b38f5),url(universo.webp) center/cover}
+#shell.cinema{background:#06061d}
+.garden #snow,.courtyard #snow,.cinema #snow,.skyline #snow,.gifts #snow{display:none}
+#sky{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#sky i{position:absolute;top:-3%;right:-24%;width:25%;height:2px;transform:rotate(-34deg);background:linear-gradient(90deg,#fffde3,#ffcc91,transparent);opacity:0;animation:meteor 9s linear infinite}
+#sky i:before{content:"";position:absolute;width:5px;height:5px;left:0;top:-2px;background:#fff9c7;box-shadow:0 0 9px #ffd883}
+#sky i:nth-child(2){animation-delay:3s;right:18%;top:-7%;width:13%}
+#sky i:nth-child(3){animation-delay:5.7s;top:4%;width:17%}
+@keyframes meteor{0%,13%,100%{opacity:0}2%,8%{opacity:1}13%{transform:translate(-108cqw,69cqw) rotate(-34deg)}}
+.courtyard #sky,.garden #sky{display:none}
+.garden:before,.garden:after{content:"";position:absolute;z-index:1;top:15%;left:8%;width:21px;height:17px;clip-path:polygon(0 0,33% 13%,50% 46%,72% 10%,100% 0,90% 50%,75% 60%,90% 82%,65% 100%,50% 65%,35% 100%,10% 82%,25% 60%,10% 50%);background:#ffdf80;animation:hovering 5s infinite ease-in-out}
+.garden:after{top:77%;left:84%;background:#ff9ed5;animation-delay:-1.7s}
+@keyframes hovering{0%,100%{transform:translateY(0) rotate(-20deg)}30%{transform:translate(2cqw,2cqw) rotate(12deg) scaleX(.45)}60%{transform:translate(-1cqw,5cqw) rotate(-24deg)}80%{transform:scaleX(.5)}}
+.pixel{display:block;width:42px;flex:none}
+#companion:not([hidden]){display:flex;align-items:center;text-align:left;width:min(92%,340px);margin:0 auto;gap:12px;padding:10px 14px;background:#181034e8;border:2px solid #dba7ec;border-radius:12px;box-shadow:0 4px #160b2c}
+#companion b{font:700 16px/1 Pixel;color:var(--gold)}
+#companion p{font-size:clamp(14px,3.7cqw,17px);line-height:1.25;margin:2px 0 0;max-width:none;color:white}
+#companion .pixel{animation:bob 2s infinite}
+.hud #companion{width:85%;margin-top:5px}
+.cards .screen,.garden .screen{gap:clamp(12px,2vh,22px)}
+.cards .score,.garden .score{padding:5px 12px;background:#170c3bdf;color:#ffdbde;border-radius:7px}
+.cards h2,.garden h2{text-shadow:0 3px #381637,0 1px 9px #160b2c}
+.cards .tile{background:linear-gradient(140deg,#5d407e,#33265c)}
+.cards .board{max-width:min(100%,45vh)}
+.garden #hint:empty{display:none}
+.garden #hint:not(:empty){padding:12px;color:#ffe6bc;border-radius:10px;background:#171236ed}
+@media(max-height:680px){.hud #companion:not([hidden]){padding:6px 9px;gap:8px}.hud #companion p{font-size:13px}.cards .screen,.garden .screen{gap:10px}.cards h2,.garden h2{font-size:24px}.cards .board{gap:6px}}
+@media(orientation:landscape) and (max-height:580px){.hud #companion{position:absolute;top:61px;left:3%;width:29%;max-width:200px}.hud #companion .pixel{display:none}.hud #companion p{font-size:12px}.cards .board{max-width:300px}}
+/* El relato y el encuentro bajo las estrellas */
+.cinematic{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden}
+.film{position:absolute;inset:0;margin:auto;height:min(100%,158cqw);background-size:100% 100%;background-position:center;opacity:0;transition:opacity 1.55s;mask-image:linear-gradient(transparent,#000 20%,#000 79%,transparent)}
+.revealed .film{opacity:1}
+.cinema #sky{z-index:3}
+#shell.opening{background:radial-gradient(ellipse at 50% 83%,#492873 0%,transparent 61%),#070622}
+.starlight{position:absolute;inset:0;pointer-events:none}
+.starlight i{position:absolute;width:2px;height:2px;background:#e8d8ff;animation:twinkle 4s infinite alternate}
+.starlight i:nth-child(5n){background:#ffedb0;width:3px;height:3px;box-shadow:0 0 9px #ffcb89}
+.starlight i:nth-child(7n){width:1px;height:1px}
+@keyframes twinkle{0%,22%{opacity:.22}82%,100%{opacity:1}}
+.narrator{padding:0 7%;position:relative;display:grid;place-items:center;height:36vh;height:36dvh;padding-top:52px;color:#fff3cf;text-shadow:0 2px 1px #0b062b,0 1px 7px #160832}
+.opening:not(.revealed) .narrator{height:74vh}
+#caption{font:700 clamp(23px,6.2cqw,34px)/1.15 Pixel,monospace;text-wrap:balance}
+#caption:after{content:'✦';color:#ffd778;font-size:.6em;margin-left:6px;vertical-align:middle}
+.cinemaActions{position:relative;display:grid;justify-items:center;gap:8px;padding:0 0 max(3vh,env(safe-area-inset-bottom));width:100%}
+.cinemaActions .secondary{background:#4f347e;min-width:55%}
+.cinemaActions .link{font-size:16px;color:#ffeacc}
+.hud .score[hidden]{display:none}
+.opening:not(.revealed) #caption{text-shadow:0 2px 10px #09052b,0 0 18px #09052b}
+@media(max-height:680px){.cover:has(.shortcut) #title{top:60px}.cover:has(.shortcut) h1{font-size:12cqw}}
+.closing .film{mask-image:linear-gradient(transparent,#0009 20%,#000 36%,#000 76%,transparent)}
+.closing .narrator{height:31vh;padding-top:44px}
+.closing #caption{font-size:clamp(21px,5.7cqw,30px)}
+/* Los recuerdos y los vales */
+.gifts .screen,.skyline .screen{gap:clamp(14px,2.3vh,25px)}
+.gifts h2{font-size:clamp(31px,9cqw,44px)}
+#clock{display:grid;grid-template-columns:1.3fr repeat(3,1fr);width:100%;gap:6px}
+#clock div{display:grid;gap:6px;background:#120e37da;border:2px solid #8079b6;border-radius:9px;padding:10px 2px}
+#clock strong{color:#ffacc4;font:700 clamp(24px,7cqw,34px)/1 Pixel,monospace}
+#clock small{color:#fff3d4;font-weight:600;letter-spacing:.04em}
+.vault,.ticket,.missing{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.vault{padding:16px 15px;border:3px solid #ffe7ae;background:linear-gradient(135deg,#8a335e,#472561);box-shadow:0 0 0 3px #2e1336,inset 0 4px #ffb78b40,inset 0 -5px #16082b59,0 7px #180f2b;border-radius:11px}
+.vault span{font-size:clamp(20px,5.5cqw,28px);line-height:1.02;color:#fff0c0}
+.vault small{display:block;margin-top:6px;font:600 14px system-ui;color:#ffe2ec}
+.vault b,.ticket b,.shortcut span{margin-left:auto;font:700 35px/1 system-ui;color:#ffd277}
+.vault .pixel,.chestTitle .pixel{width:15cqw;animation:bob 2.2s infinite;filter:drop-shadow(0 3px 5px #14032366)}
+.giftLinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.giftLinks button{padding:10px 4px;font-size:clamp(16px,4.6cqw,22px)}
+.missing{justify-content:center;font-size:clamp(16px,4.3cqw,20px);color:#ffbbd4;border:2px dashed #eeaac0;background:#180b30cf;border-radius:8px;padding:12px 6px}
+.missing .pixel{width:28px}
+.replay .link{font-size:clamp(14px,3.9cqw,18px)}
+.shortcut{position:absolute;right:15px;top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;min-height:42px;padding:4px 8px;background:#1d1242df;border:2px solid #e6ba85;border-radius:8px}
+.shortcut .pixel{width:30px}.shortcut span{font-size:22px}
+.chestTitle{display:grid;justify-items:center;gap:10px}
+.chestTitle .pixel{width:62px}
+.chestTitle p{max-width:305px;color:#ffe2b5;font-weight:500;font-size:15px}
+.tickets{display:grid;gap:12px;width:100%}
+.ticket{position:relative;min-height:68px;padding:10px 16px;color:#472448;background:#ffedce;border-radius:6px;box-shadow:0 4px #a15e70,0 6px #0d092b;font-size:clamp(17px,4.9cqw,24px)}
+.ticket:nth-child(even){background:#ffdae5}
+.ticket span{line-height:1.02;text-wrap:balance}
+.ticket b{display:grid;align-items:center;align-self:stretch;border-left:2px dashed #b7818e;padding-left:12px;color:#a82954;font-size:32px}
+.ticket:before,.ticket:after{content:'';position:absolute;left:-4px;width:12px;height:12px;background:#1a1234;border-radius:50%}
+.ticket:after{left:auto;right:-4px}
+.ticket .pixel{width:34px}
+.voucher,.thought{padding:24px 6cqw;gap:20px}
+.voucher .pixel,.thought .pixel,.voucherReady .pixel{width:60px;margin:auto}
+.voucher h2{color:#972a54;text-shadow:none}
+.unlimited{border-block:2px dashed #b67284;width:100%;padding:12px 0;color:#8a2c55;font-weight:700}
+.voucherReady{display:grid;gap:12px}
+.voucherReady p{font-size:15px}
+#request{background:#fffaf1;border:1px dashed #ac6a82;text-align:left;padding:12px;border-radius:6px;user-select:text}
+.voucherReady b{color:#8a2c55}
+@media(max-height:680px){.gifts .screen,.skyline .screen{gap:12px}.tickets{gap:9px}.ticket{min-height:54px;padding:7px 14px}.chestTitle .pixel{width:40px}.chestTitle{gap:5px}.chestTitle h2{font-size:24px}.chestTitle p{font-size:14px}.vault{padding:10px}#caption,.closing #caption{font-size:20px}.cinemaActions{padding-bottom:8px;gap:2px}.cinemaActions .secondary{min-height:46px;font-size:17px}}
+@media(orientation:landscape) and (max-height:580px){.film{background-size:contain;background-repeat:no-repeat;background-position:left center}.cinematic{padding-left:36%;justify-content:center;gap:15px}.cinematic .narrator,.opening:not(.revealed) .narrator{height:auto}.cinemaActions{max-width:320px}}
+@media(prefers-reduced-motion:reduce){.film{transition:none}.garden:before,.garden:after,#sky i{animation:none}}

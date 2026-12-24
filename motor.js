@@ -1,6 +1,8 @@
 'use strict'
 const town=new Image()
 town.src='pueblo.webp?v=4'
+const school=new Image()
+school.src='escuela.webp'
 const palette={k:'#1b112e',h:'#35213b',l:'#65405b',s:'#ffbd8e',b:'#e68a72',r:'#ff567e',v:'#ad2456',u:'#ffb2ba',w:'#fff1d4',m:'#cca592',j:'#4a5185',d:'#2f2e5d',t:'#823e38',o:'#c86c35',a:'#62d8ff',f:'#fff',p:'#7065ad',n:'#3b376b',y:'#ffcd67'}
 const sprites={
  girl:[
@@ -19,6 +21,8 @@ function startWorld(boss,done,isPaused){
  let W=200,H=320,ground=290,x=29,alt=0,vy=0,dir=1,catX=9,cam=0,time=0,previous=0,frame,count=0,finish=0,cool=0,misses=0,flash=0,started=false
  let coyote=.1,queue=0,step=0,hero=0,cloudY=0,ringY=0,marker=0,ring=17,lastWidth=0
  let left=false,right=false,particles=[],shots=[]
+ let dialogue=0,lastPrint=-1,tracks=[],runFrom=0
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const pads=[[83,25,47],[167,57,48],[266,30,50],[363,59,54],[451,28,56]]
  const hearts=pads.map(([x,y])=>({x,y:y+17,taken:false}))
  const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,w,h)}
@@ -56,6 +60,7 @@ function startWorld(boss,done,isPaused){
  function jump(){if(!finish&&!isPaused())queue=.16}
  function fire(){
   if(finish||transition||cool>0||isPaused())return
+  if(dialogue){advanceDialogue();return}
   if(Math.abs(marker-W/2)<=ring+3){
    cool=.53;misses=0
    for(const from of [x,hero])shots.push({from,t:0})
@@ -63,6 +68,19 @@ function startWorld(boss,done,isPaused){
   }else{
    cool=.24;misses++;flash=.2
    $('tip').textContent='Espera a que el corazón entre en el aro dorado.'
+  }
+ }
+ function advanceDialogue(){
+  if(dialogue===1){
+   dialogue=2
+   speak('Podrás separarnos unos kilómetros, pero jamás nuestros corazones.','Tu esposito','boy')
+   $('fire').textContent='¡Vamos juntos!'
+  }else{
+   dialogue=0;phase=1.57
+   $('fire').textContent='♥  Lanzar corazón'
+   $('tip').textContent='Cada corazón nos acerca. ¡Apunta al aro!'
+   speak('¡Vamos, mami! Papá te está esperando.')
+   $('points').hidden=false
   }
  }
  function control(id,down,up){
@@ -101,6 +119,10 @@ function startWorld(boss,done,isPaused){
   x=clamp(x+move*dt*86,10,495)
   const target=clamp(x-dir*21,7,491)
   catX+=(target-catX)*Math.min(1,dt*6)
+  if(move&&alt===0&&time-lastPrint>.14){
+   lastPrint=time;tracks.push({x,catX,t:time})
+  }
+  tracks=tracks.filter(p=>time-p.t<4)
   cam=clamp(x-W*.4,0,Math.max(0,505-W))
   if(queue>0&&coyote>0){vy=202;queue=0;coyote=0}
   queue-=dt;coyote-=dt
@@ -111,7 +133,8 @@ function startWorld(boss,done,isPaused){
   if(alt<=support&&vy<=0){alt=support;vy=0;coyote=.11}
   for(const heart of hearts){
    if(!heart.taken&&Math.abs(x-heart.x)<13&&Math.abs(alt+13-heart.y)<19){
-    heart.taken=true;count++;score();burst(x-cam,ground-heart.y)
+    heart.taken=true;count++;score();burst(x-cam,ground-heart.y);ding()
+    speak(['Ese corazón te lo mandó tu esposito.','¡Vamos por el tercero, mami!','¿Viste mis huellitas en la nieve?','¡Te falta solo uno!','¡Hora de ver un recuerdito!'][count-1])
     if(count===5){finish=time;$('tip').textContent='¡Lo lograste, mi amor!'}
    }
   }
@@ -125,44 +148,64 @@ function startWorld(boss,done,isPaused){
   cool-=dt;flash-=dt
   if(finish){
    let t=clamp((time-finish-.15)/1.45,0,1)
-   x=W*.35+(W*.15-8)*t;hero=W-x
-   if(t===1&&!$('points').hidden){
+   x=runFrom+(W/2-6-runFrom)*(.5-.5*Math.cos(Math.PI*t));hero=W-x
+   if(t===1&&$('points').style.display!=='none'){
+    $('points').style.display='none'
     $('points').hidden=true;$('levelName').textContent='¡Lo logramos!';$('objective').textContent='Por fin, juntos'
     $('tip').textContent='Tengo algo para ti, mi amor…'
+    speak('¡Yo también quiero un abracito!')
+    $('fire').textContent='♥  Juntitos'
+    track('tema');ding()
     burst(W/2,ground-42,40)
    }
    return
   }
   if(transition){
    if(time-transition<1.8)return
-   transition=0;minion=false;count=0;phase=1.57;score()
+   transition=0;minion=false;count=0;phase=1.57;score();dialogue=1
    $('levelName').textContent='04 · Jefe final'
    $('objective').textContent='La Distancia'
-   $('tip').textContent='Cada corazón nos acerca. ¡Apunta al aro!'
+   $('tip').textContent='Un viento helado los separa…'
+   $('points').hidden=true
+   speak('No podrán estar juntos para siempre.','La Distancia','storm')
+   $('fire').textContent='Responder'
   }
-  if(!minion){x+=((.2+count*.05)*W-x)*Math.min(1,dt*5);hero=W-x}
+  if(!minion){x+=((.12+count*.06)*W-x)*Math.min(1,dt*5);hero=W-x}
+  if(dialogue)return
   ring=Math.min(31,(minion?22:17)+misses*3)
   phase+=dt*(minion?1.72:2.1)
   marker=W/2+Math.sin(phase)*69
   shots.forEach(s=>s.t+=dt*2.4)
   if(shots.length&&shots[0].t>=1){
-   shots=[];count++;score();burst(W/2,cloudY,23)
+   shots=[];count++;score();burst(W/2,cloudY,23);ding()
+   if(!minion)speak(['¡Un pasito más cerca!','¡Ya casi se ven de cerquita!','¡Uno más y se abrazan!','¡Lo logramos, mami!'][count-1])
    if(minion&&count===2){
     transition=time
+    $('fire').textContent='¡Adiós, maletita!'
+    speak('¡Pero ahí viene La Distancia!')
     $('tip').textContent='¡Mandamos de vacaciones a Las Vacaciones!'
    }else if(!minion&&count===4){
-    finish=time;$('tip').textContent='¡Ni La Distancia pudo con nosotros!';burst(W/2,cloudY,42)
+    finish=time;runFrom=x;$('fire').textContent='¡A correr!';$('tip').textContent='¡Ni La Distancia pudo con nosotros!';burst(W/2,cloudY,42)
    }
   }
  }
  function scenery(){
   rect(0,0,W,H,'#110f42')
   const bgH=Math.min(H,ground+5),bgW=bgH*3
-  if(town.naturalWidth)ctx.drawImage(town,Math.round((W-bgW)/2+(boss?0:120-cam*.75)),0,bgW,bgH)
+  const backdrop=boss?town:school
+  if(backdrop.naturalWidth)ctx.drawImage(backdrop,Math.round((W-bgW)/2+(boss?0:120-cam*.75)),0,bgW,bgH)
   const grad=ctx.createLinearGradient(0,0,0,H*.53)
   grad.addColorStop(0,'#100d36ed');grad.addColorStop(.59,'#130e4399');grad.addColorStop(1,'#0d092400')
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)
-  if(boss&&!finish)rect(0,0,W,ground,'#18134066')
+  if(boss&&!finish){
+   rect(0,0,W,ground,minion?'#18134066':'#12063895')
+   if(!minion&&!reduced){
+    for(let i=0;i<30;i++){
+     const px=(W+i*73-time*32%W)%W,py=(i*59+time*111)%ground
+     rect(px,py,1,5,'#b7b0ff6b')
+    }
+   }
+  }
   rect(0,ground,W,H-ground,'#62569c')
   rect(0,ground,W,6,'#ffeefe')
   rect(0,ground+6,W,5,'#b3b5f4')
@@ -170,6 +213,14 @@ function startWorld(boss,done,isPaused){
    let px=(i*47-Math.floor(cam)+520)%520
    rect(px,ground+8+i%14,6+i%10,2,i%2?'#8186d3':'#aba7f1')
   }
+  tracks.forEach((p,i)=>{
+   ctx.globalAlpha=Math.max(0,1-(time-p.t)/4)
+   rect(p.x-cam-2,ground+1+i%2*2,4,1.5,'#907dbd')
+   const paw=p.catX-cam
+   rect(paw,ground+3,2,1.5,'#9c88bc')
+   rect(paw-1,ground+1,1,1,'#9c88bc');rect(paw+2,ground+1,1,1,'#9c88bc')
+  })
+  ctx.globalAlpha=1
  }
  function platformDraw(){
   for(const [cx,y,w] of pads){
@@ -205,17 +256,27 @@ function startWorld(boss,done,isPaused){
      for(let i=0;i<9;i++)rect(sx-i%5,enemyY-4+i,4,1,i%2?'#ffec7d':'#ffbf40')
     }
    }
+   if(!dialogue&&!transition){
    rect(W/2-77,ringY-4,154,8,'#170d34');rect(W/2-75,ringY-2,150,4,'#a286ca')
    ctx.beginPath();ctx.arc(W/2,ringY,ring,0,7)
    ctx.fillStyle='#ffcb6266';ctx.fill();ctx.strokeStyle=flash>0?'#ff7d96':'#ffde72';ctx.lineWidth=2;ctx.stroke()
    sprite('heart',marker,ringY+10,2)
    for(const s of shots)sprite('heart',s.from+(W/2-s.from)*s.t,ground-20-(ground-20-cloudY)*s.t)
+   }
   }
   const reunited=finish&&time-finish>1.59
   const walk=finish&&!reunited?Math.sign(Math.sin(time*13)):0
   sprite('girl',x,ground,1,false,walk);sprite('boy',hero,ground,1,true,walk)
-  sprite('cat',x-17,ground-1,1)
+  sprite('cat',Math.max(10,x-22),ground-1,1)
   if(reunited){
+   rect(x+1,ground-17,12,4,palette.w);rect(hero-2,ground-17,4,4,palette.s)
+   rect(hero-13,ground-13,13,4,palette.h);rect(x-3,ground-13,4,4,palette.s)
+   if(!reduced)for(let i=0;i<7;i++){
+    const t=(time-finish-1.59+i*.31)%2.2
+    ctx.globalAlpha=1-t/2.2
+    sprite('heart',W/2+(i%2?-1:1)*(17+t*15)+3*Math.sin(t*4+i),ground-23-t*49,.8)
+   }
+   ctx.globalAlpha=1
    sprite('heart',W/2,ground-45+Math.sin(time*4)*2,2)
    sprite('note',W/2,ground-9)
   }

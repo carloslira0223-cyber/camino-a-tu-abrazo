@@ -23,6 +23,7 @@ function startWorld(boss,done,isPaused){
  let left=false,right=false,particles=[],shots=[]
  let dialogue=0,lastPrint=-1,tracks=[],runFrom=0
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let cameraWidth=0
  // Cada plataforma conserva su posición base y transporta al personaje cuando se mueve.
  const pads=[[82,26,48],[182,58,44],[287,34,39,15],[393,82,45,0,9],
   [499,42,41],[607,88,41,19],[718,51,37,12],[823,93,45,0,10]]
@@ -59,6 +60,8 @@ function startWorld(boss,done,isPaused){
   })
  }
  function burst(x,y,n=14){
+  if(reduced||(!boss&&simpleBackground))return
+  if(!boss)n=Math.min(n,5)
   for(let i=0;i<n;i++)particles.push({x,y,dx:(Math.random()-.5)*90,dy:-Math.random()*90,life:Math.random()*.45+.35,color:['#fff7b2','#ffa1ae','#ff3974','#fff'][i%4]})
  }
  function resize(){
@@ -102,8 +105,8 @@ function startWorld(boss,done,isPaused){
   const remaining=(count===1?3.1:2.5)+guard.tries*.9-guard.age
   if(guard.charge>=1){
    burst(W/2,ringY,30);ding();guard=null;cool=.48;phase=1.57;remember()
-   $('fire').className='primary';$('fire').textContent='♥  Lanzar corazón'
-   $('tip').textContent='¡A salvo! Vuelve a apuntar al aro.'
+   $('fire').className='primary';$('fire').textContent=count===3?'♥ Amor infinito':'♥  Lanzar corazón'
+   $('tip').textContent=count===3?'¡Último tiro! Lanza Amor infinito al aro.':'¡A salvo! Vuelve a apuntar al aro.'
    speak('¡Escudo activado! Ahora sí, juntos.')
   }else if(remaining<=0){
    guard.tries=Math.min(4,guard.tries+1);guard.age=0;guard.charge=0;flash=.32
@@ -152,7 +155,7 @@ function startWorld(boss,done,isPaused){
  if(boss){
   $('controls').style.justifyContent='center'
   $('fire').style.cssText='margin:0;min-width:80%'
-  $('tip').innerHTML='¡La Distancia mandó a su secuaz!<br>Lanza cuando el corazón entre en el aro.'
+  $('tip').innerHTML='¡Las Vacaciones quieren congelarnos!<br>Lanza cuando el corazón entre en el aro.'
   control('fire',pressFire,releaseFire)
   on(canvas,'pointerdown',e=>{if(!dialogue&&!finish){canvas.setPointerCapture(e.pointerId);pressFire()}})
   on(canvas,'lostpointercapture',releaseFire);on(canvas,'pointercancel',releaseFire)
@@ -162,6 +165,7 @@ function startWorld(boss,done,isPaused){
     $('levelName').textContent='04 · Jefe final';$('objective').textContent='La Distancia'
     $('tip').textContent='Lanza cuando el corazón entre en el aro.'
     if(saved.shield)shieldStart()
+    else if(count===3)$('fire').textContent='♥ Amor infinito'
    }
   }
  }else{
@@ -198,11 +202,19 @@ function startWorld(boss,done,isPaused){
   velocity+=clamp(desired-velocity,-dt*950,dt*950)
   x=clamp(x+velocity*dt,10,worldWidth-10)
   catX+=(clamp(x-dir*21,9,worldWidth-9)-catX)*Math.min(1,dt*6)
-  if(move&&alt===0&&time-lastPrint>.14){
+  if(!reduced&&!simpleBackground&&move&&alt===0&&time-lastPrint>.14){
    lastPrint=time;tracks.push({x,catX,t:time})
   }
   tracks=tracks.filter(p=>time-p.t<4)
-  cam=clamp(x-W*.39,0,Math.max(0,worldWidth-W))
+  // Franja libre para girar o aterrizar sin arrastrar la vista con cada paso.
+  const maxCam=Math.max(0,worldWidth-W)
+  if(cameraWidth!==W){
+   cam=clamp(x-W*.42,0,maxCam)
+   cameraWidth=W
+  }else if(move||Math.abs(velocity)>1){
+   const target=clamp(cam,x-W*.49,x-W*.32)
+   cam=clamp(cam+clamp(target-cam,-105*dt,105*dt),0,maxCam)
+  }
   if(queue>0&&(coyote>0||airJump)){
    const second=coyote<=0
    // Un segundo toque rápido también da altura. Evita saltos detrás del diálogo.
@@ -258,7 +270,7 @@ function startWorld(boss,done,isPaused){
  function bossStep(dt){
   cool-=dt;flash-=dt
   if(finish){
-   let t=clamp((time-finish-.15)/1.45,0,1)
+   let t=reduced?1:clamp((time-finish-.15)/1.45,0,1)
    x=runFrom+(W/2-6-runFrom)*(.5-.5*Math.cos(Math.PI*t));hero=W-x
    if(t===1&&$('points').style.display!=='none'){
     $('points').style.display='none'
@@ -279,7 +291,7 @@ function startWorld(boss,done,isPaused){
    $('objective').textContent='La Distancia'
    $('tip').textContent='Un viento helado los separa…'
    $('points').hidden=true
-   speak('No podrán estar juntos para siempre.','La Distancia','storm')
+   speak('¡Mientras haya vacaciones, no estarán juntos!','La Distancia','storm')
    $('fire').textContent='Responder'
   }
   if(!minion){x+=((.12+count*.06)*W-x)*Math.min(1,dt*5);hero=W-x}
@@ -296,7 +308,14 @@ function startWorld(boss,done,isPaused){
   marker=W/2+Math.sin(phase)*69
   ready=cool<=0&&Math.abs(marker-targetX)<=ring
   $('fire').classList.toggle('ready',ready)
-  shots.forEach(s=>s.t+=dt*2.4)
+  const finalShot=!minion&&count===3
+  if(finalShot){
+   const reach=Math.min(1,(shots[0]?.t||0)*3)
+   x=(.30+.20*reach)*W-13*reach
+   hero=W-x
+   if(shots.length)$('tip').textContent='¡De la mano, mi amor! ♥'
+  }
+  shots.forEach(s=>s.t+=dt*(finalShot&&!reduced?1.05:2.4))
   if(shots.length&&shots[0].t>=1){
    shots=[];count++;score();burst(W/2,cloudY,23);ding()
    if(!minion)speak(['¡Un pasito más cerca!','¡Ya casi se ven de cerquita!','¡Uno más y se abrazan!','¡Lo logramos, mami!'][count-1])
@@ -314,11 +333,42 @@ function startWorld(boss,done,isPaused){
    }
   }
  }
+ const landscape=document.createElement('canvas')
+ let backgroundKey=''
  function scenery(){
+  const key=[W,H,ground,simpleBackground,school.naturalWidth].join('-')
+  if(!boss&&backgroundKey===key){
+   ctx.drawImage(landscape,0,0,W,H)
+  }else{
+   drawLandscape()
+   if(!boss){
+    landscape.width=canvas.width;landscape.height=canvas.height
+    landscape.getContext('2d').drawImage(canvas,0,0)
+    backgroundKey=key
+   }
+  }
+  tracks.forEach((p,i)=>{
+   ctx.globalAlpha=Math.max(0,1-(time-p.t)/4)
+   rect(p.x-cam-2,ground+1+i%2*2,4,1.5,'#907dbd')
+   const paw=p.catX-cam
+   rect(paw,ground+3,2,1.5,'#9c88bc')
+   rect(paw-1,ground+1,1,1,'#9c88bc');rect(paw+2,ground+1,1,1,'#9c88bc')
+  })
+  ctx.globalAlpha=1
+ }
+ function drawLandscape(){
   rect(0,0,W,H,'#110f42')
   const bgH=Math.min(H,ground+5),bgW=Math.max(W,bgH*3)
   const backdrop=boss?town:school
-  if(backdrop.naturalWidth)ctx.drawImage(backdrop,Math.round(boss?(W-bgW)/2:-(bgW-W)*cam/Math.max(1,worldWidth-W)),0,bgW,bgH)
+  // El paisaje y el suelo se quedan anclados a la pantalla, incluso al retroceder.
+  if(!boss&&simpleBackground){
+   const dusk=ctx.createLinearGradient(0,0,0,ground)
+   dusk.addColorStop(0,'#100d32');dusk.addColorStop(1,'#514577')
+   rect(0,0,W,ground,dusk)
+  }else if(backdrop.naturalWidth){
+   ctx.drawImage(backdrop,Math.round((W-bgW)/2),0,bgW,bgH)
+   if(!boss)rect(0,0,W,ground,'#17133780')
+  }
   const grad=ctx.createLinearGradient(0,0,0,H*.53)
   grad.addColorStop(0,'#100d36ed');grad.addColorStop(.59,'#130e4399');grad.addColorStop(1,'#0d092400')
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)
@@ -334,18 +384,11 @@ function startWorld(boss,done,isPaused){
   rect(0,ground,W,H-ground,'#62569c')
   rect(0,ground,W,6,'#ffeefe')
   rect(0,ground+6,W,5,'#b3b5f4')
+  if(!boss)return
   for(let i=0;i<90;i++){
-   let px=(i*47-Math.floor(cam)+worldWidth)%worldWidth
+   let px=(i*47)%worldWidth
    rect(px,ground+8+i%14,6+i%10,2,i%2?'#8186d3':'#aba7f1')
   }
-  tracks.forEach((p,i)=>{
-   ctx.globalAlpha=Math.max(0,1-(time-p.t)/4)
-   rect(p.x-cam-2,ground+1+i%2*2,4,1.5,'#907dbd')
-   const paw=p.catX-cam
-   rect(paw,ground+3,2,1.5,'#9c88bc')
-   rect(paw-1,ground+1,1,1,'#9c88bc');rect(paw+2,ground+1,1,1,'#9c88bc')
-  })
-  ctx.globalAlpha=1
  }
  function platformDraw(){
   for(const p of pads){
@@ -359,7 +402,7 @@ function startWorld(boss,done,isPaused){
    rect(px-1,py-1,w+2,4,'#fff5ff');rect(px+1,py+2,w-2,2,p.dx||p.dy?'#ffbc70':'#ababff')
    for(let i=3;i<w-2;i+=7)rect(px+i,py+6,2,2,p.taken?'#8ffbde':i%2?'#ffbe55':'#ff96a6')
    if(p.taken)continue
-   const hx=cx-cam,hy=ground-y-17+Math.sin(time*3+cx)*2
+   const hx=cx-cam,hy=ground-y-17
    const glow=ctx.createRadialGradient(hx,hy,3,hx,hy,15)
    glow.addColorStop(0,'#fffabe');glow.addColorStop(1,'#ffba5b00')
    rect(hx-15,hy-15,30,30,glow);sprite('heart',hx,hy+8)
@@ -370,7 +413,7 @@ function startWorld(boss,done,isPaused){
    const sx=b.x-cam,sy=ground-9
    if(sx<-12||sx>W+12)continue
    rect(sx-6,ground-2,12,2,'#9883ba')
-   ctx.save();ctx.translate(Math.round(sx),sy);ctx.rotate((b.x-b.base)/8)
+   ctx.save();ctx.translate(Math.round(sx),sy)
    for(let r=-8;r<=8;r++){
     const u=Math.round(Math.sqrt(72-r*r))
     rect(-u,r,u*2,1,'#262054')
@@ -380,9 +423,9 @@ function startWorld(boss,done,isPaused){
    ctx.restore()
    for(let i=0;i<3;i++)rect(sx-3+i*2,sy-14+i,7-4*(i===2),1,'#ed4271')
   }
-  sprite('cat',catX-cam,ground-Math.abs(Math.sin(time*6))*2,1,dir<0)
+  sprite('cat',catX-cam,ground,1,dir<0)
   if(grace>0)ctx.globalAlpha=.78
-  sprite('girl',x-cam,ground-alt-(vy===0&&!left&&!right?Math.sin(time*3)*.65:0),1,dir<0,vy?1:(left||right)?Math.sign(Math.sin(step)):0)
+  sprite('girl',x-cam,ground-alt,1,dir<0,vy?1:(left||right)?Math.sign(Math.sin(step)):0)
   ctx.globalAlpha=1
   const offLeft=pads.some(p=>!p.taken&&p.x<cam)
   const offRight=pads.some(p=>!p.taken&&p.x>cam+W)&&!pads.some(p=>!p.taken&&p.x>=cam&&p.x<=cam+W)
@@ -419,7 +462,7 @@ function startWorld(boss,done,isPaused){
    const enemyY=cloudY+6*scale+Math.sin(time*4)*3
    sprite(minion?'suitcase':'storm',enemyX,enemyY,scale)
    if(!minion){
-    for(const side of [-1,1]){
+   for(const side of [-1,1]){
      const sx=enemyX+side*scale*5
      for(let i=0;i<9;i++)rect(sx-i%5,enemyY-4+i,4,1,i%2?'#ffec7d':'#ffbf40')
     }
@@ -436,13 +479,28 @@ function startWorld(boss,done,isPaused){
      rect(targetX+dx*(ring+5),ringY-2,1,5,'#fff')
     }
     sprite('heart',marker,ringY+10,2)
-    for(const s of shots)sprite('heart',s.from+(W/2-s.from)*s.t,ground-20-(ground-20-cloudY)*s.t)
+    if(!minion&&count===3&&shots.length){
+     const t=shots[0].t
+     sprite('heart',W/2,ground-20-(ground-20-cloudY)*t,2+Math.min(1,t*2)*3)
+    }else for(const s of shots)sprite('heart',s.from+(W/2-s.from)*s.t,ground-20-(ground-20-cloudY)*s.t)
    }
   }
-  const reunited=finish&&time-finish>1.59
+  const reunited=finish&&(reduced||time-finish>1.59)
   const walk=finish&&!reunited?Math.sign(Math.sin(time*13)):0
+  const frost=finish?Math.max(0,1-(time-finish)*1.8):minion?1:.75-count*.15
+  if(frost>0&&!reduced){
+   for(const c of [x,hero])for(let i=-3;i<=3;i++){
+    const height=(9+Math.abs(i)*3+(i%2)*4)*frost
+    rect(c+i*4-2,ground-height,4,height,'#66ccffba')
+    rect(c+i*4-1,ground-height,2,2,'#deffff')
+   }
+  }
   sprite('girl',x,ground,1,false,walk);sprite('boy',hero,ground,1,true,walk)
   sprite('cat',Math.max(10,x-22),ground-1,1)
+  if(!finish&&hero-x<=28){
+   rect(x+6,ground-14,8,4,palette.w);rect(hero-14,ground-14,8,4,palette.h)
+   rect(W/2-3,ground-14,6,4,palette.s)
+  }
   if(reunited){
    rect(x+1,ground-17,12,4,palette.w);rect(hero-2,ground-17,4,4,palette.s)
    rect(hero-13,ground-13,13,4,palette.h);rect(x-3,ground-13,4,4,palette.s)

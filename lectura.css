@@ -1,4 +1,31 @@
 /* Lectura manual. Las escenas y la carta se mantienen estables al leer. */
+.play #snow,.play #sky{display:none}
+.play #companion .pixel{animation:none}
+.play #tip{min-height:2.8em}
+.play #companion>div{flex:1}
+.play #catWords{min-height:2.7em}
+#pet{pointer-events:auto;position:relative;min-width:42px;min-height:42px;display:grid;place-items:center}
+#pet:after{content:"♥";font:700 15px/1 system-ui;color:#ff93aa;position:absolute;right:-3px;top:-5px;text-shadow:1px 1px #1b1037}
+.secret{display:grid;justify-items:center;gap:12px}
+.secret b{font-size:24px;color:#b02854}
+.secret p{font:500 17px/1.5 system-ui}
+.secret small{font-size:15px;color:#7a3153}
+.award,.duration{color:#ffdb94;font:700 clamp(15px,4.1cqw,19px)/1.4 Pixel,monospace}
+.award{display:flex;align-items:center;gap:9px;justify-content:center}
+.award .pixel{width:24px}
+.unlocked #caption{margin-block:5px}
+@media(max-height:680px) and (orientation:portrait){
+ .play #companion:not([hidden]){padding-block:4px}
+ .play #catWords{font-size:13px}
+ .play #tip{min-height:2.5em}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .play .hud #pet .pixel{display:block;width:30px}
+ .play .hud #pet{min-width:32px}
+ .play .hud #companion{padding:5px;width:26%;left:1%;gap:6px}
+}
+dialog label{display:flex;align-items:center;gap:10px;text-align:left;margin-top:12px;min-height:40px;font:600 15px system-ui;cursor:pointer}
+dialog input{accent-color:#a22c57;width:21px;height:21px}
 #fontSize{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));right:68px;background:#170e37ef;border:2px solid #a89ac5;border-radius:10px;box-shadow:0 3px #10092a;width:48px;height:41px;font:700 18px/1 system-ui}
 #shell:is(.reading,.keepsake,.skyline,.cinema) main{height:calc(100% - max(64px,env(safe-area-inset-top) + 51px));margin-top:max(64px,env(safe-area-inset-top) + 51px)}
 #shell:is(.reading,.keepsake,.skyline) .screen{padding-top:13px}

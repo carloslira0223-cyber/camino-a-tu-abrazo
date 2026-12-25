@@ -5,6 +5,14 @@ const key=location.hash.slice(1)
 addEventListener('hashchange',()=>location.reload())
 let data,stopGame=()=>{},paused=false,soundOn=false,autoplay=true,timers=[],progress=0
 const storage='abrazo-v1'
+let simpleBackground=matchMedia('(prefers-reduced-motion: reduce)').matches
+let haptics=false
+try{
+ const choice=localStorage.getItem('abrazo-fondo')
+ if(choice!==null)simpleBackground=choice==='simple'
+ haptics=localStorage.getItem('abrazo-vibrar')==='si'
+}catch{}
+function pulse(){if(haptics&&navigator.vibrate&&!document.hidden)navigator.vibrate(16)}
 const fontSize=$('fontSize')
 function setReadingSize(large){
  shell.classList.toggle('largeText',large)
@@ -57,6 +65,7 @@ function enableFx(){
  }catch{}
 }
 function ding(){
+ pulse()
  if(!soundOn||!heartSound||document.hidden)return
  const src=fxContext.createBufferSource(),volume=fxContext.createGain()
  volume.gain.value=.42;src.buffer=heartSound;src.connect(volume);volume.connect(fxContext.destination);src.start()
@@ -75,7 +84,24 @@ $('snow').innerHTML=Array.from({length:43},()=>'<i style="left:'+Math.random()*1
 function popup(html){paused=true;modal.innerHTML=html;modal.showModal()}
 modal.onclose=()=>{paused=false}
 home.onclick=()=>{
- popup('<h3>Pausa</h3>'+action('Seguir jugando','resume')+(treasure?action('Mis cupones ∞','vault','secondary'):'')+action('Volver a la portada','exit','secondary'))
+ const options=($('jump')?'<label><input id="plain" type="checkbox">Fondo liso en la carrera</label>':'')+
+ (navigator.vibrate?'<label><input id="buzz" type="checkbox">Vibración suave</label>':'')
+ popup('<h3>Pausa</h3>'+action('Seguir jugando','resume')+options+(treasure?action('Mis cupones ∞','vault','secondary'):'')+action('Volver a la portada','exit','secondary'))
+ if($('plain')){
+  $('plain').checked=simpleBackground
+  $('plain').onchange=e=>{
+   simpleBackground=e.target.checked
+   try{localStorage.setItem('abrazo-fondo',simpleBackground?'simple':'escuela')}catch{}
+  }
+ }
+ if($('buzz')){
+  $('buzz').checked=haptics
+  $('buzz').onchange=e=>{
+   haptics=e.target.checked
+   try{localStorage.setItem('abrazo-vibrar',haptics?'si':'no')}catch{}
+   pulse()
+  }
+ }
  if($('vault'))$('vault').onclick=()=>{modal.close();chest(cover)}
  $('resume').onclick=()=>modal.close()
  $('exit').onclick=()=>{modal.close();cover()}

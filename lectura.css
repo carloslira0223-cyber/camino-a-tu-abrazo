@@ -1,0 +1,75 @@
+/* Lectura manual. Las escenas y la carta se mantienen estables al leer. */
+#fontSize{position:absolute;z-index:5;top:max(14px,env(safe-area-inset-top));right:68px;background:#170e37ef;border:2px solid #a89ac5;border-radius:10px;box-shadow:0 3px #10092a;width:48px;height:41px;font:700 18px/1 system-ui}
+#shell:is(.reading,.keepsake,.skyline,.cinema) main{height:calc(100% - max(64px,env(safe-area-inset-top) + 51px));margin-top:max(64px,env(safe-area-inset-top) + 51px)}
+#shell:is(.reading,.keepsake,.skyline) .screen{padding-top:13px}
+#shell:is(.reading,.keepsake,.skyline) .paper p{font:500 clamp(17px,4.45cqw,20px)/1.55 system-ui,sans-serif;text-wrap:pretty}
+#shell.largeText:is(.reading,.keepsake,.skyline) .paper p{font-size:clamp(21px,5.65cqw,25px)}
+.reading .screen{animation:none}
+.letter #words::first-line{font-weight:700;color:#912452}
+#shell.cinema #sky{z-index:1}
+.cinema .film{transition:opacity .5s;top:-50px;bottom:0}
+.cinema .cinematic{gap:14px}
+.cinema .narrator,.opening:not(.revealed) .narrator,.closing .narrator{height:auto;min-height:23dvh;width:100%;padding:0 5%;text-shadow:none}
+.opening:not(.revealed) .narrator{flex:1;align-content:center}
+.storyCard{background:#130e38ee;border:2px solid #a493c6;border-radius:12px;box-shadow:0 4px #150c32;padding:15px 5cqw 18px;width:100%}
+#pageNumber{display:flex;justify-content:center;gap:7px;margin-bottom:10px}
+#pageNumber i{height:6px;width:6px;background:#9181aa;border-radius:3px}
+#pageNumber i.current{background:#ff9ab9;width:18px}
+#shell.cinema #caption{font:600 clamp(19px,5.1cqw,24px)/1.43 system-ui,sans-serif;text-wrap:balance;text-shadow:none;letter-spacing:0;color:#fff6e5}
+#shell.cinema.largeText #caption{font-size:clamp(23px,6.1cqw,28px)}
+#caption:after{display:none}
+.storyNav{display:grid;grid-template-columns:54px 1fr;width:min(88%,358px);gap:12px}
+.storyNav button{padding:10px 8px;min-height:52px}
+#previous{font:600 36px/1 system-ui;padding:0 0 6px}
+#previous:disabled{opacity:.35}
+#advance{font-size:clamp(18px,5.2cqw,23px)}
+.cinemaActions{gap:6px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.cinemaActions #skip{font:600 15px/1.35 system-ui;min-height:42px;background:#100c31b0;border-radius:10px}
+@media(max-height:700px) and (orientation:portrait){
+ .storyCard{padding:11px 12px 13px}
+ .cinema.revealed .film{height:90%;top:6%}
+ .cinema .narrator{min-height:0}
+ .cinema .cinemaActions{gap:2px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .cinema.revealed .cinematic{min-height:max(100%,460px)}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .cinema .cinematic{padding-left:35%;gap:8px}
+ .cinema .film{height:100%;top:0}
+ .cinema .narrator{max-width:440px;padding-inline:10px}
+ .cinema .storyCard{padding:10px 12px}
+ .cinema .cinemaActions{padding:0;gap:0}
+ #shell.cinema #caption{font-size:17px}
+ #shell.cinema.largeText #caption{font-size:21px}
+}
+.play .hud .score{line-height:1.25;font-size:18px}
+.play .hud .score .pip{display:inline-block;margin:0 3px;color:#b8afcf}
+.play .hud .score .lit{color:#ff7d9e;text-shadow:0 0 8px #fd678c88}
+.play .hud .score .tally{color:#fff5dc;margin-left:8px}
+.play #tip{font-weight:600}
+.play #companion p{line-height:1.35}
+.cards #catWords{min-height:2.5em}
+.cards #companion>div{flex:1}
+.play #world{touch-action:none}
+.play #jump,.play #fire{user-select:none;-webkit-user-select:none}
+#fire.ready{background:#ffda81;box-shadow:inset 0 4px #fff8c5,inset 0 -5px #dd8846,0 4px var(--ink)}
+#fire.guard{background:#83e7f2;box-shadow:inset 0 4px #edfffe,inset 0 -5px #4691c1,0 4px var(--ink)}
+#fire:disabled{opacity:.85}
+#jump.air{background:#ffe393;box-shadow:inset 0 4px #fff8c5,inset 0 -5px #e99459,0 4px var(--ink)}
+@media(max-height:690px) and (orientation:portrait){
+ .play .hud{top:max(14px,env(safe-area-inset-top))}
+ .play .hud h2{font-size:min(6cqw,22px);margin:6px auto}
+ .play .hud .score{margin:5px auto;padding:2px 10px;font-size:16px}
+ .play .hud #companion{margin-top:3px;width:90%}
+ .play #tip{font-size:14px;line-height:1.25;max-width:91%}
+ .play #companion p{font-size:14px}
+ .play #companion .pixel{width:32px}
+ .play .controls{padding-block:10px max(12px,env(safe-area-inset-bottom))}
+ .play .controls button{height:54px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .play .hud .score{top:0;right:62px;padding:2px 6px;font-size:15px}
+ .play .hud .score .pip{display:none}
+ .play .hud .score .tally{margin:0}
+ .play #tip{width:65%;line-height:1.2}
+ .play .controls #fire{min-width:45%!important}
+}

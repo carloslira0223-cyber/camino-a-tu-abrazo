@@ -25,43 +25,28 @@ function speak(text,who='Canelita',face='cat'){
  $('catWords').textContent=text
 }
 function cinema(lines,closing,finish){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const art=closing?'universo.webp':'portada.webp'
- render('<div class="cinematic"><div class="film" style="background-image:url('+art+')"></div><div class="narrator"><div id="caption" role="status"></div></div><div class="cinemaActions">'+action('Siguiente','advance','secondary')+action('Saltar','skip','link')+'</div></div>','cinema '+(closing?'closing':'opening'))
+ render('<div class="cinematic"><div class="film" style="background-image:url('+art+')"></div><div class="narrator"><div class="storyCard"><div id="pageNumber"></div><p id="caption" aria-live="polite" aria-atomic="true"></p></div></div><div class="cinemaActions"><div class="storyNav">'+action('‹','previous','secondary')+action('Siguiente','advance')+'</div>'+action('Saltar escena','skip','link')+'</div></div>','cinema '+(closing?'closing':'opening'))
  track('tema')
  if(!closing){
   const stars=Array.from({length:95},()=>'<i style="left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:-'+Math.random()*5+'s"></i>').join('')
   document.querySelector('.film').insertAdjacentHTML('beforebegin','<div class="starlight" aria-hidden="true">'+stars+'</div>')
  }
- let index=-1,stamp=0,partial=false
+ let index=0
  function show(){
-  index++
-  if(index===lines.length){finish();return}
-  stamp++
-  const token=stamp,text=lines[index],chars=Array.from(text),last=index===lines.length-1
-  $('advance').textContent=last?(closing?'Abrir mis regalos':'Empezar la aventura'):'Siguiente'
+  const last=index===lines.length-1
+  $('caption').textContent=lines[index]
+  $('pageNumber').innerHTML=lines.map((_,i)=>'<i class="'+(i===index?'current':'')+'"></i>').join('')
+  $('pageNumber').setAttribute('aria-label','Página '+(index+1)+' de '+lines.length)
+  $('advance').textContent=last?(closing?'Abrir mis regalos':'Empezar aventura'):'Siguiente ›'
   $('skip').style.visibility=last?'hidden':'visible'
-  if(closing||last)shell.classList.add('revealed')
-  const caption=$('caption')
-  let length=reduced?chars.length:0
-  partial=true
-  function write(){
-   if(token!==stamp)return
-   if(paused||document.hidden){later(write,160);return}
-   caption.textContent=chars.slice(0,++length).join('')
-   if(length<chars.length){later(write,36);return}
-   partial=false
-   if(!last&&!reduced){
-    const advance=()=>{if(token===stamp){if(paused||document.hidden)later(advance,180);else show()}}
-    later(advance,Math.max(1800,chars.length*30))
-   }
-  }
-  write()
+  $('previous').disabled=!index
+  shell.classList.toggle('revealed',closing||last)
+  view.scrollTop=0
  }
- $('advance').onclick=()=>{
-  if(partial){stamp++;$('caption').textContent=lines[index];partial=false}
-  else show()
- }
+ $('previous').setAttribute('aria-label','Mensaje anterior')
+ $('previous').onclick=()=>{if(index>0){index--;show()}}
+ $('advance').onclick=()=>{if(index===lines.length-1)finish();else{index++;show()}}
  $('skip').onclick=finish
  show()
 }

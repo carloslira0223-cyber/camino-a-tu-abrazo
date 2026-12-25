@@ -5,6 +5,17 @@ const key=location.hash.slice(1)
 addEventListener('hashchange',()=>location.reload())
 let data,stopGame=()=>{},paused=false,soundOn=false,autoplay=true,timers=[],progress=0
 const storage='abrazo-v1'
+const fontSize=$('fontSize')
+function setReadingSize(large){
+ shell.classList.toggle('largeText',large)
+ fontSize.textContent=large?'A−':'A+'
+ fontSize.setAttribute('aria-label',large?'Reducir letra':'Agrandar letra')
+ try{localStorage.setItem('abrazo-letra',large?'grande':'normal')}catch{}
+}
+let largeText=false
+try{largeText=localStorage.getItem('abrazo-letra')==='grande'}catch{}
+setReadingSize(largeText)
+fontSize.onclick=()=>{largeText=!largeText;setReadingSize(largeText)}
 try{ progress=Math.min(8,Math.max(0,Number(localStorage.getItem(storage))||0)) }catch{}
 let treasure=progress===8
 try{treasure=treasure||localStorage.getItem('abrazo-cofre')==='yes'}catch{}
@@ -16,6 +27,8 @@ function render(html,mode=''){
  stopGame();stopGame=()=>{}
  timers.forEach(clearTimeout);timers=[]
  shell.className=mode;home.hidden=mode==='cover'
+ fontSize.hidden=!/cinema|reading|keepsake|skyline/.test(mode)
+ shell.classList.toggle('largeText',largeText)
  if(mode==='cover'||mode==='cinema'||mode==='skyline'||mode==='gifts')track('tema')
  view.innerHTML=html;view.scrollTop=0
 }
@@ -83,7 +96,10 @@ async function unlock(){
  return JSON.parse(new TextDecoder().decode(json))
 }
 function cover(){
+ let resumeRun=false
+ try{resumeRun=progress===0&&!!localStorage.getItem('abrazo-carrera-6')}catch{}
  render('<div id="title"><h1>Camino a<b>tu abrazo</b></h1><div class="dedication">'+(data?'Para mi esposita':'Una aventura de invierno')+'</div></div><div id="start">'+action(progress===8?'Ver el final':progress?'Continuar':'Jugar')+'<small>'+(data?'20 • 02 • 2025':'♥')+'</small></div>'+(data&&treasure?action(pixel('chest')+'<span>∞</span>','shortcut','shortcut'):''),'cover')
+ if(resumeRun)$('next').textContent='Continuar'
  if($('shortcut')){
   $('shortcut').setAttribute('aria-label','Abrir mis cupones infinitos')
   $('shortcut').onclick=()=>{if(autoplay)play();chest(cover)}
@@ -95,7 +111,7 @@ function cover(){
    return
   }
   if(autoplay)play()
-  if(progress===0)intro();else go(progress)
+  if(progress===0&&!resumeRun)intro();else go(progress)
  })
 }
 function go(n){
@@ -108,12 +124,12 @@ function go(n){
  if(n===7)return letter()
  if(n>=8)return end()
  const i=(n-1)/2,[title,text,index]=data.memories[i],photo=data.photos[index]
- page(tag('Recuerdo '+(i+1)+' de 3')+'<section class="paper"><h3>'+title+'</h3><button class="photoBtn" aria-label="Ampliar foto" id="photo"><img class="photo" src="'+photo.src+'" alt="'+photo.title+'"></button><p>'+text+'</p></section>'+action(['Jugar memorama','Responder el quiz','Ir al último nivel'][i]),['school','courtyard','courtyard'][i])
+ page(tag('Recuerdo '+(i+1)+' de 3')+'<section class="paper"><h3>'+title+'</h3><button class="photoBtn" aria-label="Ampliar foto" id="photo"><img class="photo" src="'+photo.src+'" alt="'+photo.title+'"></button><p>'+text+'</p></section>'+action(['Jugar memorama','Responder el quiz','Ir al último nivel'][i]),['school','courtyard','courtyard'][i]+' keepsake')
  $('photo').onclick=()=>zoom(index)
  next(()=>go(n+1))
 }
 function platform(boss){
- render('<div class="stage"><canvas id="world" aria-label="Aventura de plataformas"></canvas><div class="hud"><div class="tag" id="levelName">'+(boss?'04 · Secuaz':'Nivel 01 / 04')+'</div><h2 id="objective">'+(boss?'Las Vacaciones':'Nuestra escuela')+'</h2><p id="tip">'+(boss?'¡La Distancia mandó a su secuaz!':'Muévete y salta para juntar los 5 corazones.')+'</p><div class="score" id="points"></div>'+catSays(boss?'¡Juntitos pueden con todo!':'¡Vamos, mami! Papá te está esperando.')+'</div><div class="controls" id="controls">'+(boss?action('♥  Lanzar corazón','fire'):action('◀','left','arrow')+action('▶','right','arrow')+action('↑ Saltar','jump'))+'</div></div>','play')
+ render('<div class="stage"><canvas id="world" aria-label="Aventura de plataformas"></canvas><div class="hud"><div class="tag" id="levelName">'+(boss?'04 · Secuaz':'Nivel 01 / 04')+'</div><h2 id="objective">'+(boss?'Las Vacaciones':'Nuestra escuela')+'</h2><p id="tip">'+(boss?'¡La Distancia mandó a su secuaz!':'Junta 8 corazones. Toca Saltar dos veces para subir más.')+'</p><div class="score" id="points"></div>'+catSays(boss?'¡Juntitos pueden con todo!':'¡Vamos, mami! Papá te está esperando.')+'</div><div class="controls" id="controls">'+(boss?action('♥  Lanzar corazón','fire'):action('◀','left','arrow')+action('▶','right','arrow')+action('↑ Saltar','jump'))+'</div></div>','play')
  stopGame=startWorld(boss,()=>go(boss?7:1),()=>paused)
 }
 function memory(){
@@ -154,20 +170,10 @@ function quiz(q){
 }
 function letter(){
  track('tema')
- page(tag('Una carta para ti')+'<section class="paper letter"><p id="words"></p><span class="sign" id="signature"></span></section>'+action('Leer completa'))
- const letters=Array.from(data.letter)
- let i=0,finished=false
- function finish(){
-  finished=true;$('words').textContent=data.letter;$('signature').textContent='Con amor,\n'+data.me
-  $('next').textContent='Una última pregunta';next(ask)
- }
- function type(){
-  if(finished)return
-  if(i===letters.length)return finish()
-  $('words').textContent+=letters[i++];later(type,27)
- }
- next(finish)
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else type()
+ page(tag('Una carta para ti')+'<section class="paper letter"><p id="words"></p><span class="sign" id="signature"></span></section>'+action('Una última pregunta'),'reading')
+ $('words').textContent=data.letter
+ $('signature').textContent='Con amor,\n'+data.me
+ next(ask)
 }
 function ask(){
  page('<div class="hearts" aria-hidden="true">♥ ♥ ♥</div><h2>'+data.question+'</h2><div class="choices">'+action('Sí')+action('No','other','secondary')+'</div><p id="wink" role="status"></p>')
